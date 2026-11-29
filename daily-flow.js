@@ -69,7 +69,7 @@
   function nextEntry(){
     const date=$('flow-date').value,category=$('flow-category').value;
     placeDraft=null;placeEpoch++;placeField();
-    FintexEntryDraft.begin();inputTouched=false;clearErrors();$('flow-form').reset();$('flow-date').value=date;$('flow-category').value=category;$('flow-draft-note').hidden=true;$('flow-templates').open=true;
+    FintexEntryDraft.begin();inputTouched=false;clearErrors();$('flow-form').reset();$('flow-date').value=date;$('flow-category').value=category;$('flow-draft-note').hidden=true;$('flow-templates').open=false;
     setKind(kind);say('Записано. Можно добавить следующую операцию.');$('flow-fields').scrollTop=0;$('flow-amount').focus();
   }
   function setKind(value){
@@ -128,7 +128,7 @@
     $('flow-amount').disabled=protectedTx;$('flow-date').disabled=protectedTx;dialog.querySelectorAll('[data-flow-kind]').forEach(b=>b.disabled=protectedTx);
     $('flow-lock-note').hidden=!protectedTx;
     setKind(tx?.type||'expense');
-    $('flow-details').open=!!id||!!repeat||date!==TODAY;$('flow-templates').open=!id&&!repeat;
+    $('flow-details').open=!!id||!!repeat||date!==TODAY;$('flow-templates').open=false;
     $('flow-draft-note').hidden=!!id||!!repeat||date!==TODAY||!FintexEntryDraft.read();
     $('flow-fields').scrollTop=0;dialog.showModal();
     (protectedTx?$('flow-name'):$('flow-amount')).focus({preventScroll:true});

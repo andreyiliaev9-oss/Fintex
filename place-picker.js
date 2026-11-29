@@ -80,8 +80,10 @@
 
  }
  function field(host,{location:loc=null,title='Место покупки',suggestedLabel='',onChange}){
-  host.replaceChildren();host.classList.add('place-field');host.append(node('strong',title),node('p',loc?.source==='user_confirmed'?loc.label:loc?'Точка есть · осталось подтвердить':'Без места'));
-  host.append(button(loc?'Изменить место':'Добавить место на карте',()=>open({location:loc,title:'Где была покупка?',suggestedLabel:typeof suggestedLabel==='function'?suggestedLabel():suggestedLabel,onConfirm:onChange})));
+  host.replaceChildren();host.classList.add('place-field');host.classList.toggle('is-empty',!loc);
+  if(loc)host.append(node('strong',title),node('p',loc.source==='user_confirmed'?loc.label:'Позиция телефона · место не подтверждено'));
+  const choose=button(loc?'Изменить место':'＋ Добавить место · необязательно',()=>open({location:loc,title:'Где была покупка?',suggestedLabel:typeof suggestedLabel==='function'?suggestedLabel():suggestedLabel,onConfirm:onChange}));
+  if(!loc)choose.setAttribute('aria-label','Добавить место на карте');host.append(choose);
   if(loc)host.append(button('Убрать из этой операции',()=>onChange(null)));
  }
  window.FintexPlacePicker={open,close,field};
