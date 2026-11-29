@@ -19,12 +19,12 @@
   <script src="./cloud.js?v=92"></script>
   <link rel="stylesheet" href="./styles.css?v=95" />
   <link rel="stylesheet" href="./design-system.css?v=97" />
-  <link rel="stylesheet" href="./visual-finish.css?v=87" />
+  <link rel="stylesheet" href="./visual-finish.css?v=100" />
   <link rel="stylesheet" href="./motion.css?v=86" />
   <link rel="stylesheet" href="./brand-logos.css?v=88" />
   <link rel="stylesheet" href="./analytics-premium.css?v=91" />
   <link rel="stylesheet" href="./assets/maps/maptiler-sdk.css?v=5.0.0" />
-  <link rel="stylesheet" href="./places.css?v=99" />
+  <link rel="stylesheet" href="./places.css?v=100" />
   <link rel="stylesheet" href="./quick-capture.css?v=92" />
 </head>
 <body class="max-w-md mx-auto min-h-screen relative select-none">
@@ -333,7 +333,7 @@
         </div>
 
         <div id="search-bar-wrap" class="hidden">
-          <input id="search-input" type="text" oninput="renderHome(false)" aria-label="Поиск по магазину, товару из чека или точной сумме" placeholder="Магазин, товар или точная сумма..." class="w-full input-surface px-3.5 py-2 text-xs font-medium" />
+          <div class="journal-query-row"><input id="search-input" type="search" oninput="renderHome(false)" aria-label="Поиск по магазину, товару из чека или точной сумме" placeholder="Магазин, товар или сумма" autocomplete="off" enterkeyhint="search" class="w-full input-surface px-3.5 py-2 font-medium" /><button type="button" id="journal-query-clear" onclick="clearJournalSearch()" aria-label="Очистить поиск" hidden>×</button></div>
         </div>
 
         <!-- Выбор дат / периода -->
@@ -1915,7 +1915,7 @@
   <script src="./brand-catalog.js?v=88"></script>
   <script src="./brand-ui.js?v=88"></script>
   <script src="./quick-capture.js?v=96"></script>
-  <script src="./app.js?v=95"></script>
+  <script src="./app.js?v=100"></script>
   <script src="./navigation.js?v=95"></script>
   <script src="./interface-motion.js?v=86"></script>
   <script src="./mobile-forms.js?v=87"></script>
@@ -1928,10 +1928,10 @@
   <script src="./map-regions.js?v=96"></script>
   <script src="./satellite-map.js?v=95"></script>
   <script src="./place-search.js?v=96"></script>
-  <script src="./place-picker.js?v=99"></script>
-  <script src="./places.js?v=99"></script>
-  <script src="./extensions.js?v=95"></script>
-  <script src="./journal-view.js?v=80"></script>
+  <script src="./place-picker.js?v=100"></script>
+  <script src="./places.js?v=100"></script>
+  <script src="./extensions.js?v=100"></script>
+  <script src="./journal-view.js?v=100"></script>
   <script src="./quick_add.js?v=72" data-fintex-mod="quick_add.js"></script>
   <script src="./sim_engine.js?v=58" data-fintex-mod="sim_engine.js"></script>
   <script src="./sim_ui.js?v=34" data-fintex-mod="sim_ui.js"></script>
@@ -1949,7 +1949,7 @@
   <script src="./app-tour.js?v=85"></script>
   <script src="./context-help.js?v=81"></script>
   <script src="./entry-draft.js?v=78"></script>
-  <script src="./daily-flow.js?v=96"></script>
+  <script src="./daily-flow.js?v=100"></script>
   <script src="./backup.js?v=77"></script>
   <script src="./backup-check-model.js?v=80"></script>
   <script src="./backup-check.js?v=80"></script>

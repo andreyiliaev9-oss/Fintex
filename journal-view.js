@@ -17,6 +17,14 @@
  }
  function focusSummary(){$('journal-results').focus({preventScroll:true});}
  function reset(){state.journalView=M.defaults();state.journalDay=null;state.homeShowAllTx=false;dirty=false;fill();renderHome();panel.open=false;focusSummary();}
+ // Explicit read-only navigation from the analytics total; no ledger/storage writes.
+ function openExpenses({from,to}={}){
+  const result=M.validate({...M.defaults(),type:'expense',period:'custom',from,to},TODAY);if(result.error)return false;
+  state.journalView=result.value;state.journalDay=null;state.homeShowAllTx=false;state.txSelectMode=false;state.selectedTxIds=[];dirty=false;
+  $('search-input').value='';$('search-bar-wrap').classList.add('hidden');$('journal-search-toggle')?.setAttribute('aria-expanded','false');
+  panel.open=false;fill();goTab('home');renderHome();focusSummary();
+  $('operations-journal').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||localStorage.getItem('fp_motion')==='0'?'instant':'smooth'});return true;
+ }
  function boot(){
   panel=document.createElement('details');panel.id='journal-filters';panel.className='journal-filters';
   panel.innerHTML='<summary>Фильтры <span id="journal-filter-label">Все операции · всё время</span></summary><form id="journal-filter-form" novalidate><label for="journal-type">Вид операции<select id="journal-type"></select></label><label for="journal-category">Категория расходов<select id="journal-category"><option value="all">Все категории</option></select></label><label for="journal-period">Период<select id="journal-period"><option value="all">Всё время</option><option value="today">Сегодня</option><option value="7d">Последние 7 дней</option><option value="month">Этот месяц по сегодня</option><option value="custom">Свои даты</option></select></label><div id="journal-range" hidden><label for="journal-from">С даты<input type="date" id="journal-from"></label><label for="journal-to">По дату включительно<input type="date" id="journal-to"></label></div><p id="journal-filter-error" role="status"></p><p id="journal-filter-dirty" role="status" hidden>Изменения ещё не применены.</p><div class="journal-filter-actions"><button type="submit">Применить</button><button type="button" id="journal-filter-reset">Сбросить фильтры</button></div><p class="journal-filter-note">Фильтры не меняют записи или бюджет. Поиск применяется вместе с ними. Сумма в поиске — точная, с копейками.</p></form>';
@@ -35,6 +43,7 @@
   $('journal-filter-reset').onclick=reset;$('journal-reset-active').onclick=reset;
   // Fill before the native opening action; a delayed toggle event must not erase fast input.
   panel.querySelector('summary').addEventListener('click',()=>{if(!panel.open)fill();});
+  $('search-input').addEventListener('keydown',event=>{if(event.key!=='Escape'||event.isComposing)return;event.preventDefault();if($('search-input').value)clearJournalSearch();else toggleSearch();});
   fill();renderHome();
  }
  function scopeSelection(rows){
@@ -53,11 +62,11 @@
   $('journal-filter-label').textContent=typeNames[v.type]+(v.category!=='all'?' · '+(CATS[v.category]?.name||v.category):'')+' · '+period;
   $('journal-result-count').textContent=`Показано ${shown} из ${result.rows.length}${result.active||$('search-input').value.trim()?' найденных записей':' записей'}`;
   $('journal-selection-notice').textContent=selectionNotice;
-  const active=result.active||!!$('search-input').value.trim();$('journal-result-totals').hidden=!active;
+  const active=result.active||!!$('search-input').value.trim();$('journal-result-totals').hidden=!active||!result.rows.length;
   if(active){FintexNumerals.renderJournal($('journal-result-income'),result.income,'+');FintexNumerals.renderJournal($('journal-result-expense'),result.expense,'−');$('journal-result-neutral').textContent=result.neutral?`Переводы и корректировки: ${result.neutral}. В доходы и расходы выше не входят.`:'';}
-  $('journal-reset-active').hidden=!result.active;
+  $('journal-reset-active').hidden=!result.active||!result.rows.length&&!!$('search-input').value.trim();
   if(!dirty&&!panel.open)fill();
  }
- window.FintexJournalUI={scopeSelection,render};
+ window.FintexJournalUI={scopeSelection,render,resetFilters:reset,openExpenses};
  document.addEventListener('DOMContentLoaded',boot,{once:true});
 })();

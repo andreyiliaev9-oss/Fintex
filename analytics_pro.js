@@ -356,6 +356,7 @@
         <span class="ftx-ap-delta">${data.deltaPct > 0 ? '↗' : data.deltaPct < 0 ? '↘' : '—'} ${esc(deltaLabel)}</span>
         <details class="ap-comparison"><summary>Сравнение с прошлым периодом <i data-lucide="chevron-down" aria-hidden="true"></i></summary><p>Предыдущие ${period.days} дн.: ${previous.first} — ${previous.last}</p><strong class="money-val">${fmt(data.prevSpent, data.currency)}</strong><p>Периоды равной длины и не пересекаются. Учитываются только записанные операции.</p></details>
         ${renderExpenseTrend(data, period)}
+        <button type="button" class="ftx-ap-btn ap-open-expenses" data-open-expenses>Показать расходы за период <span aria-hidden="true">↗</span></button>
       </div>
       ${renderCashflow(data)}
       <details data-ap-disclosure="planning" class="ap-planning-details quiet-details"><summary data-ap-summary="planning">Оценки и план до зарплаты</summary>${renderDailyAnswers(data)}<div class="ftx-ap-summary-row">
@@ -519,6 +520,7 @@
     }
     container.querySelectorAll('#fintex-behavior details[data-behavior-detail]').forEach(el => { if (behaviorDisclosures.has(el.dataset.behaviorDetail)) el.open = behaviorDisclosures.get(el.dataset.behaviorDetail); });
     container.querySelectorAll('[data-ap-number]').forEach(el=>window.FintexNumerals?.render(el,Number(el.dataset.apNumber),el.dataset.apPrefix,el.dataset.apCurrency));
+    container.querySelector('[data-open-expenses]')?.addEventListener('click',()=>{const range=periodRange(data,period);window.FintexJournalUI?.openExpenses({from:range.start,to:localDateKey(data.now)});});
     bindExpenseTrend(container, data, period);
     window.FintexBehavior?.bind(container);
     container.querySelector('#analytics-tools').addEventListener('toggle', event => { toolsOpen = event.target.open; });

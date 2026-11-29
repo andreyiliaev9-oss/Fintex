@@ -1101,12 +1101,13 @@ function renderHome() {
   const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
   const journal = FintexJournalModel.project(state.transactions,{view:state.journalView,day:state.journalDay,query:q,today:TODAY});
   const rows = journal.rows;
+  const clearSearch=document.getElementById('journal-query-clear');if(clearSearch)clearSearch.hidden=!q;
 
   const feed = document.getElementById('tx-feed');
   if (!feed) return;
   let searchStatus=document.getElementById('journal-search-status');
   if(!searchStatus){searchStatus=document.createElement('div');searchStatus.id='journal-search-status';searchStatus.innerHTML='<span></span><button type="button" onclick="clearJournalSearch()">Сбросить поиск ×</button>';feed.before(searchStatus);}
-  searchStatus.hidden=!q;searchStatus.querySelector('span').textContent=q?`Поиск: «${q}»`:'';
+  searchStatus.hidden=!q||!document.getElementById('search-bar-wrap').classList.contains('hidden');searchStatus.querySelector('span').textContent=q?`Поиск: «${q}»`:'';
   let dayBanner = document.getElementById('journal-day-filter');
   if (!dayBanner) { dayBanner = document.createElement('div'); dayBanner.id = 'journal-day-filter'; feed.before(dayBanner); }
   dayBanner.hidden = !state.journalDay;
@@ -1125,13 +1126,15 @@ function renderHome() {
   }
 
   if (!rows.length) {
+    const outside=q&&journal.active?FintexJournalModel.project(state.transactions,{query:q,today:TODAY}).rows.length:0;
     window.FintexJournalUI?.scopeSelection([]);
     window.FintexJournalUI?.render(journal,0);
     window.renderBatchActionDock?.([]);
     feed.innerHTML = `
-      <div class="card-surface p-6 text-center space-y-1.5">
+      <div class="journal-empty-state card-surface p-6 text-center space-y-1.5">
         <div class="text-sm font-semibold text-main">${q?'Совпадений нет':state.journalDay ? 'За выбранный день операций нет' : journal.active?'Нет операций с такими фильтрами':'Операций пока нет'}</div>
-        <div class="text-xs text-sub">${q?`По запросу «${escapeHtml(q)}» ничего не найдено. Попробуйте магазин, товар из чека или сумму.`:state.journalDay?'Выберите другую дату или добавьте операцию за этот день.':journal.active?'Измените вид операции, категорию или период. Записи не удалены.':'Добавьте первую покупку или пополнение'}</div>
+        <div class="text-xs text-sub">${q?(outside?`По запросу «${escapeHtml(q)}» есть записи вне выбранных фильтров: ${outside}.`:`По запросу «${escapeHtml(q)}» ничего не найдено. Попробуйте магазин, товар из чека или сумму.`):state.journalDay?'Выберите другую дату или добавьте операцию за этот день.':journal.active?'Измените вид операции, категорию или период. Записи не удалены.':'Добавьте первую покупку или пополнение'}</div>
+        ${q?`<div class="journal-empty-actions">${outside?'<button type="button" id="journal-search-all" onclick="FintexJournalUI.resetFilters()">Искать во всей истории</button>':'<button type="button" onclick="clearJournalSearch()">Очистить поиск</button>'}</div>`:''}
         ${q||journal.active&&!state.journalDay?'':`<button type="button" class="journal-empty-add" onclick="${state.journalDay?`openAddModalForDate('${state.journalDay.date}')`:'openAddModal()'}">＋ Добавить операцию</button>`}
       </div>
     `;
@@ -2381,7 +2384,7 @@ function exportToIosCalendar() {
   toast('Файл FINTEX_Calendar.ics сформирован');
 }
 function setFilter(id) { vibro('selection'); state.filterCat = id; renderHome(); }
-function toggleSearch() {const wrap=document.getElementById('search-bar-wrap'),input=document.getElementById('search-input');wrap.classList.toggle('hidden');document.getElementById('journal-search-toggle')?.setAttribute('aria-expanded',String(!wrap.classList.contains('hidden')));if(!wrap.classList.contains('hidden'))input?.focus({preventScroll:true});else {if(input)input.value='';renderHome();document.getElementById('journal-search-toggle')?.focus({preventScroll:true});}}
+function toggleSearch() {const wrap=document.getElementById('search-bar-wrap'),input=document.getElementById('search-input');wrap.classList.toggle('hidden');document.getElementById('journal-search-toggle')?.setAttribute('aria-expanded',String(!wrap.classList.contains('hidden')));if(!wrap.classList.contains('hidden')){renderHome();input?.focus({preventScroll:true});}else {if(input)input.value='';renderHome();document.getElementById('journal-search-toggle')?.focus({preventScroll:true});}}
 function shiftCalMonth(d) {
   const next = new Date(state.calYear, state.calMonth + d, 1);
   const day = Number((state.calSelected || TODAY).slice(8, 10)) || 1;
